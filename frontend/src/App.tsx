@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
-import { getSites, fetchDevices } from './api';
-import type { Site, Device } from './api';
-import SiteList from './components/SiteList';
-import DeviceTable from './components/DeviceTable';
-import AddDeviceForm from './components/AddDeviceForm';
-import AlertList from './components/AlertList';
+import { useEffect, useState } from "react";
+import { getSites, fetchDevices } from "./api";
+import type { Site, Device } from "./api";
+import SiteList from "./components/SiteList";
+import DeviceTable from "./components/DeviceTable";
+import AddDeviceForm from "./components/AddDeviceForm";
+import AlertList from "./components/AlertList";
 
 // The devices that were fetched for one request (a site + a refresh count), or why the fetch failed.
 interface DevicesResult {
@@ -19,7 +19,9 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   // Bumped after a device is added, so the devices effect below fetches again.
   const [devicesVersion, setDevicesVersion] = useState(0);
-  const [devicesResult, setDevicesResult] = useState<DevicesResult | null>(null);
+  const [devicesResult, setDevicesResult] = useState<DevicesResult | null>(
+    null,
+  );
 
   useEffect(() => {
     getSites()
@@ -64,8 +66,16 @@ export default function App() {
 
   function renderDevices() {
     if (devicesLoading) return <p className="message">Loading…</p>;
-    if (devicesError) return <p className="message message-error" role="alert">{devicesError}</p>;
-    if (devices.length === 0) return <p className="message">No devices yet. Add the first one above.</p>;
+    if (devicesError)
+      return (
+        <p className="message message-error" role="alert">
+          {devicesError}
+        </p>
+      );
+    if (devices.length === 0)
+      return (
+        <p className="message">No devices yet. Add the first one above.</p>
+      );
     return <DeviceTable devices={devices} />;
   }
 
@@ -75,7 +85,15 @@ export default function App() {
         <h1>Site Monitor</h1>
       </header>
       <aside className="sidebar">
-        {loading ? <p>Loading…</p> : <SiteList sites={sites} selectedId={selectedId} onSelect={setSelectedId} />}
+        {loading ? (
+          <p>Loading…</p>
+        ) : (
+          <SiteList
+            sites={sites}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+          />
+        )}
       </aside>
       <main className="content">
         {selected && (
@@ -83,7 +101,11 @@ export default function App() {
             <h2>{selected.name}</h2>
             <section>
               <h3>Devices</h3>
-              <AddDeviceForm key={selected.id} siteId={selected.id} onCreated={handleDeviceCreated} />
+              <AddDeviceForm
+                key={selected.id}
+                siteId={selected.id}
+                onCreated={handleDeviceCreated}
+              />
               {renderDevices()}
             </section>
             <section>

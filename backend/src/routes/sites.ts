@@ -1,9 +1,9 @@
-import { Router } from 'express';
-import { db } from '../db';
-import { toCamel, notFound } from '../helpers';
-import { SEVERITIES } from '../constants';
-import { requirePositiveInt } from '../validation';
-import type { Severity, SiteRow, SiteSummary, SiteSummaryRow } from '../types';
+import { Router } from "express";
+import { db } from "../db";
+import { toCamel, notFound } from "../helpers";
+import { SEVERITIES } from "../constants";
+import { requirePositiveInt } from "../validation";
+import type { Severity, SiteRow, SiteSummary, SiteSummaryRow } from "../types";
 
 const router = Router();
 
@@ -27,8 +27,15 @@ function toSiteSummaries(rows: SiteSummaryRow[]): SiteSummary[] {
   for (const row of rows) {
     let summary = bySite.get(row.site_id);
     if (!summary) {
-      const open = Object.fromEntries(SEVERITIES.map((severity) => [severity, 0])) as Record<Severity, number>;
-      summary = { siteId: row.site_id, siteName: row.site_name, open, totalOpen: 0 };
+      const open = Object.fromEntries(
+        SEVERITIES.map((severity) => [severity, 0]),
+      ) as Record<Severity, number>;
+      summary = {
+        siteId: row.site_id,
+        siteName: row.site_name,
+        open,
+        totalOpen: 0,
+      };
       bySite.set(row.site_id, summary);
     }
     if (row.severity !== null) {
@@ -39,27 +46,30 @@ function toSiteSummaries(rows: SiteSummaryRow[]): SiteSummary[] {
   return [...bySite.values()];
 }
 
-router.get('/', (_req, res) => {
+router.get("/", (_req, res) => {
   const rows = db
     .prepare(
       `SELECT s.*, (SELECT COUNT(*) FROM devices d WHERE d.site_id = s.id) AS device_count
        FROM sites s
-       ORDER BY s.name`
+       ORDER BY s.name`,
     )
     .all() as unknown as SiteRow[];
   res.json(rows.map(toCamel));
 });
 
 // Must be registered before '/:id', otherwise "summary" is read as an id.
-router.get('/summary', (_req, res) => {
-  const rows = db.prepare(SITE_SUMMARY_SQL).all() as unknown as SiteSummaryRow[];
+router.get("/summary", (_req, res) => {
+  const rows = db
+    .prepare(SITE_SUMMARY_SQL)
+    .all() as unknown as SiteSummaryRow[];
   res.json(toSiteSummaries(rows));
 });
 
-router.get('/:id', (req, res) => {
-  const id = requirePositiveInt(req.params.id, 'id');
-  const row = db.prepare('SELECT * FROM sites WHERE id = ?').get(id) as SiteRow | undefined;
-  if (!row) return notFound(res, 'Site');
+router.get("/:id", (req, res) => {
+  const id = requirePositiveInt(req.params.id, "id");
+  const row = db.prepare("SELECT * FROM sites WHERE id = ?").get(id) as
+    SiteRow | undefined;
+  if (!row) return notFound(res, "Site");
   res.json(toCamel(row));
 });
 

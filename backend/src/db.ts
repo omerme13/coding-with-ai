@@ -1,19 +1,23 @@
-import { DatabaseSync } from 'node:sqlite';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { DEVICE_TYPES, SEVERITIES } from './constants';
+import { DatabaseSync } from "node:sqlite";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { DEVICE_TYPES, SEVERITIES } from "./constants";
 
 /** ['a', 'b'] -> "'a', 'b'" for use inside a SQL IN (...) list. Values come from constants, not user input. */
-const sqlList = (values: readonly string[]) => values.map((v) => `'${v}'`).join(', ');
+const sqlList = (values: readonly string[]) =>
+  values.map((v) => `'${v}'`).join(", ");
 
-const dataDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../data');
+const dataDir = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../data",
+);
 fs.mkdirSync(dataDir, { recursive: true });
 
 // TODO: read the database path from an env var instead of hardcoding it
-export const db = new DatabaseSync(path.join(dataDir, 'monitor.db'));
+export const db = new DatabaseSync(path.join(dataDir, "monitor.db"));
 
-db.exec('PRAGMA foreign_keys = ON');
+db.exec("PRAGMA foreign_keys = ON");
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS sites (

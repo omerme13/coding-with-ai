@@ -1,7 +1,7 @@
 // Allowed values. The backend validates the same lists (backend/src/constants.ts); keep them in sync.
-export const DEVICE_TYPES = ['radar', 'camera'] as const;
-export const DEVICE_STATUSES = ['online', 'offline', 'degraded'] as const;
-export const DEFAULT_DEVICE_STATUS = 'online';
+export const DEVICE_TYPES = ["radar", "camera"] as const;
+export const DEVICE_STATUSES = ["online", "offline", "degraded"] as const;
+export const DEFAULT_DEVICE_STATUS = "online";
 export const NAME_MAX_LENGTH = 100;
 
 export type DeviceType = (typeof DEVICE_TYPES)[number];
@@ -37,7 +37,7 @@ export interface Alert {
   deviceId: number;
   deviceName: string;
   siteName: string;
-  severity: 'low' | 'medium' | 'high' | 'critical';
+  severity: "low" | "medium" | "high" | "critical";
   message: string;
   createdAt: string;
   resolvedAt: string | null;
@@ -50,8 +50,8 @@ export interface AlertsPage {
   pageSize: number;
 }
 
-const BASE = '/api';
-const FALLBACK_ERROR_PREFIX = 'Request failed:';
+const BASE = "/api";
+const FALLBACK_ERROR_PREFIX = "Request failed:";
 const ALERTS_PAGE_SIZE = 50; // the site page shows the latest alerts, no paging UI yet
 
 /** Error from the API. `fields` maps a field name to its validation message (400 responses). */
@@ -68,22 +68,32 @@ interface RequestOptions {
   body?: unknown;
 }
 
-async function request<T>(path: string, { method = 'GET', body }: RequestOptions = {}): Promise<T> {
+async function request<T>(
+  path: string,
+  { method = "GET", body }: RequestOptions = {},
+): Promise<T> {
   const res = await fetch(BASE + path, {
     method,
-    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    headers:
+      body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (!res.ok) {
     // Surface the server's { error, fields } message; fall back to the status if the body isn't JSON.
-    const data = (await res.json().catch(() => null)) as { error?: string; fields?: Record<string, string> } | null;
-    throw new ApiError(data?.error ?? `${FALLBACK_ERROR_PREFIX} ${res.status}`, data?.fields);
+    const data = (await res.json().catch(() => null)) as {
+      error?: string;
+      fields?: Record<string, string>;
+    } | null;
+    throw new ApiError(
+      data?.error ?? `${FALLBACK_ERROR_PREFIX} ${res.status}`,
+      data?.fields,
+    );
   }
   return res.json() as Promise<T>;
 }
 
 export function getSites() {
-  return request<Site[]>('/sites');
+  return request<Site[]>("/sites");
 }
 
 export function fetchDevices(siteId: number) {
@@ -91,10 +101,12 @@ export function fetchDevices(siteId: number) {
 }
 
 export function createDevice(device: NewDevice) {
-  return request<Device>('/devices', { method: 'POST', body: device });
+  return request<Device>("/devices", { method: "POST", body: device });
 }
 
 export async function loadAlerts(siteId: number) {
-  const data = await request<AlertsPage>(`/alerts?site_id=${siteId}&pageSize=${ALERTS_PAGE_SIZE}`);
+  const data = await request<AlertsPage>(
+    `/alerts?site_id=${siteId}&pageSize=${ALERTS_PAGE_SIZE}`,
+  );
   return data.alerts;
 }

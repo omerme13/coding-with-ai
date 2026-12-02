@@ -1,10 +1,16 @@
-import type { Response } from 'express';
-import { HTTP_NOT_FOUND, SQLITE_CONSTRAINT_UNIQUE, SQLITE_ERROR_CODE } from './constants';
+import type { Response } from "express";
+import {
+  HTTP_NOT_FOUND,
+  SQLITE_CONSTRAINT_UNIQUE,
+  SQLITE_ERROR_CODE,
+} from "./constants";
 
 /** True when a node:sqlite error is a UNIQUE constraint violation. */
 export function isUniqueViolation(err: unknown): boolean {
   const e = err as { code?: string; errcode?: number } | null;
-  return e?.code === SQLITE_ERROR_CODE && e.errcode === SQLITE_CONSTRAINT_UNIQUE;
+  return (
+    e?.code === SQLITE_ERROR_CODE && e.errcode === SQLITE_CONSTRAINT_UNIQUE
+  );
 }
 
 /** Parse a query-string value into an int, falling back when it isn't a number. */
@@ -28,5 +34,5 @@ export function notFound(res: Response, what: string) {
 
 /** Format a Date the way SQLite's datetime('now') does: "YYYY-MM-DD HH:MM:SS" (UTC). */
 export function toSqlDate(d: Date = new Date()): string {
-  return d.toISOString().replace('T', ' ').slice(0, 19);
+  return d.toISOString().replace("T", " ").slice(0, 19);
 }

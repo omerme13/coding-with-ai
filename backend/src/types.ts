@@ -1,4 +1,4 @@
-import type { DEVICE_STATUSES, DEVICE_TYPES, SEVERITIES } from './constants';
+import type { DEVICE_STATUSES, DEVICE_TYPES, SEVERITIES } from "./constants";
 
 export type DeviceType = (typeof DEVICE_TYPES)[number];
 export type DeviceStatus = (typeof DEVICE_STATUSES)[number];

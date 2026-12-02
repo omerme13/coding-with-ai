@@ -6,3 +6,4 @@ dist/
 backend/data/
 .env
 CLAUDE.md
+PROGRESS.md

@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
-import { loadAlerts } from '../api';
-import type { Alert } from '../api';
-import { fmtDate } from './DeviceTable';
+import { useEffect, useState } from "react";
+import { loadAlerts } from "../api";
+import type { Alert } from "../api";
+import { fmtDate } from "./DeviceTable";
 
 export default function AlertList({ siteId }: { siteId: number }) {
   const [alerts, setAlerts] = useState<Alert[]>([]);
@@ -19,7 +19,7 @@ export default function AlertList({ siteId }: { siteId: number }) {
             <strong>{a.deviceName}</strong> — {a.message}
             <div className="alert-time">
               {fmtDate(a.createdAt)}
-              {a.resolvedAt ? ' · resolved' : ' · open'}
+              {a.resolvedAt ? " · resolved" : " · open"}
             </div>
           </div>
         </li>

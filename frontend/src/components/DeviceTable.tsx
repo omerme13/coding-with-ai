@@ -1,7 +1,7 @@
-import type { Device } from '../api';
+import type { Device } from "../api";
 
 export function fmtDate(value: string | null): string {
-  if (!value) return '—';
+  if (!value) return "—";
   return new Date(value).toLocaleString();
 }
 

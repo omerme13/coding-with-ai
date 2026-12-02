@@ -1,4 +1,4 @@
-import type { Site } from '../api';
+import type { Site } from "../api";
 
 interface Props {
   sites: Site[];
@@ -12,7 +12,9 @@ export default function SiteList({ sites, selectedId, onSelect }: Props) {
       {sites.map((site) => (
         <li key={site.id}>
           <button
-            className={site.id === selectedId ? 'site-item active' : 'site-item'}
+            className={
+              site.id === selectedId ? "site-item active" : "site-item"
+            }
             onClick={() => onSelect(site.id)}
           >
             <span className="site-name">{site.name}</span>

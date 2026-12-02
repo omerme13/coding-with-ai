@@ -63,38 +63,38 @@ frontend/
 
 ## API (current)
 
-| Method | Path                                              | Notes                       |
-| ------ | ------------------------------------------------- | --------------------------- |
-| GET    | `/api/health`                                     |                             |
-| GET    | `/api/sites`                                      | includes `deviceCount`      |
-| GET    | `/api/sites/summary`                              | open alerts per severity for each site, zero-filled |
-| GET    | `/api/sites/:id`                                  |                             |
-| GET    | `/api/devices?siteId=`                            | optional site filter        |
-| GET    | `/api/devices/:id`                                |                             |
+| Method | Path                                                          | Notes                                                              |
+| ------ | ------------------------------------------------------------- | ------------------------------------------------------------------ |
+| GET    | `/api/health`                                                 |                                                                    |
+| GET    | `/api/sites`                                                  | includes `deviceCount`                                             |
+| GET    | `/api/sites/summary`                                          | open alerts per severity for each site, zero-filled                |
+| GET    | `/api/sites/:id`                                              |                                                                    |
+| GET    | `/api/devices?siteId=`                                        | optional site filter                                               |
+| GET    | `/api/devices/:id`                                            |                                                                    |
 | GET    | `/api/alerts?page=&pageSize=&site_id=&severity=&resolved=&q=` | returns `{ alerts, total, page, pageSize }`, 400 on invalid params |
-| POST   | `/api/devices`                                    | body `{ name, type, siteId, status? }`, 201 / 400 / 404 / 409 |
+| POST   | `/api/devices`                                                | body `{ name, type, siteId, status? }`, 201 / 400 / 404 / 409      |
 
 ## Assignment
 
 Implement the features below. They overlap on purpose: expect to touch some of the same files.
 
 - [ ] **1. Backend – validation with status codes.**
-  Add `POST /api/devices` to create a device. Validate the body (name, type, siteId, status) and
-  respond with sensible status codes (e.g. 201 on create, 400 for malformed input, 404 for an
-  unknown site, 409 for a duplicate name within a site). Return a consistent JSON error shape.
+      Add `POST /api/devices` to create a device. Validate the body (name, type, siteId, status) and
+      respond with sensible status codes (e.g. 201 on create, 400 for malformed input, 404 for an
+      unknown site, 409 for a duplicate name within a site). Return a consistent JSON error shape.
 - [ ] **2. Backend – server-side pagination and filtering.**
-  Make `GET /api/alerts` paginated (`page` / `pageSize`) and return the total count alongside the
-  items. Support filtering by severity and by open/resolved status, plus an optional text search on
-  the message. Reject invalid paging or filter values with a 400.
+      Make `GET /api/alerts` paginated (`page` / `pageSize`) and return the total count alongside the
+      items. Support filtering by severity and by open/resolved status, plus an optional text search on
+      the message. Reject invalid paging or filter values with a 400.
 - [ ] **3. Frontend – form and responsive layout.**
-  Add an "Add device" form to the site page that calls the new endpoint. It must show loading
-  (while submitting), error (server validation messages) and empty (no devices yet) states, and
-  refresh the device list on success. Make the layout responsive with at least one breakpoint
-  (e.g. the sidebar collapses above the content on narrow screens).
+      Add an "Add device" form to the site page that calls the new endpoint. It must show loading
+      (while submitting), error (server validation messages) and empty (no devices yet) states, and
+      refresh the device list on success. Make the layout responsive with at least one breakpoint
+      (e.g. the sidebar collapses above the content on narrow screens).
 - [ ] **4. Database – join, group by and an index.**
-  Add a query that joins sites, devices and alerts and groups by site to return the number of open
-  alerts per severity for each site, and expose it (e.g. `GET /api/sites/summary`). Add an index
-  that supports the query and confirm it is used with `EXPLAIN QUERY PLAN`.
+      Add a query that joins sites, devices and alerts and groups by site to return the number of open
+      alerts per severity for each site, and expose it (e.g. `GET /api/sites/summary`). Add an index
+      that supports the query and confirm it is used with `EXPLAIN QUERY PLAN`.
 
 ## Query plan: `GET /api/sites/summary`
 
