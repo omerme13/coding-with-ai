@@ -1,5 +1,7 @@
 import { db } from './db';
 import { toSqlDate } from './helpers';
+import { SEVERITIES } from './constants';
+import type { DeviceType } from './types';
 
 // small deterministic PRNG so every fresh database looks the same
 function mulberry32(seed: number) {
@@ -25,7 +27,6 @@ const ALERT_MESSAGES = {
   radar: ['Signal strength dropped', 'Calibration drift detected', 'No sweep data received', 'Interference on band 2'],
   camera: ['Lens obstructed', 'Frame rate below threshold', 'Stream disconnected', 'Night mode failure'],
 };
-const SEVERITIES = ['low', 'medium', 'high', 'critical'] as const;
 const STATUSES = ['online', 'online', 'online', 'degraded', 'offline'] as const;
 
 export function seedIfEmpty() {
@@ -47,7 +48,7 @@ export function seedIfEmpty() {
 
   db.exec('BEGIN');
   try {
-    const devices: { id: number; type: 'radar' | 'camera' }[] = [];
+    const devices: { id: number; type: DeviceType }[] = [];
 
     SITES.forEach((s, i) => {
       const siteStatus = i === 5 ? 'inactive' : 'active';

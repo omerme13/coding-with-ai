@@ -57,6 +57,7 @@ frontend/
     components/
       SiteList.tsx
       DeviceTable.tsx
+      AddDeviceForm.tsx
       AlertList.tsx
 ```
 
@@ -66,10 +67,12 @@ frontend/
 | ------ | ------------------------------------------------- | --------------------------- |
 | GET    | `/api/health`                                     |                             |
 | GET    | `/api/sites`                                      | includes `deviceCount`      |
+| GET    | `/api/sites/summary`                              | open alerts per severity for each site, zero-filled |
 | GET    | `/api/sites/:id`                                  |                             |
 | GET    | `/api/devices?siteId=`                            | optional site filter        |
 | GET    | `/api/devices/:id`                                |                             |
-| GET    | `/api/alerts?site_id=&severity=&resolved=&limit=` | returns `{ alerts: [...] }` |
+| GET    | `/api/alerts?page=&pageSize=&site_id=&severity=&resolved=&q=` | returns `{ alerts, total, page, pageSize }`, 400 on invalid params |
+| POST   | `/api/devices`                                    | body `{ name, type, siteId, status? }`, 201 / 400 / 404 / 409 |
 
 ## Assignment
 
@@ -92,3 +95,33 @@ Implement the features below. They overlap on purpose: expect to touch some of t
   Add a query that joins sites, devices and alerts and groups by site to return the number of open
   alerts per severity for each site, and expose it (e.g. `GET /api/sites/summary`). Add an index
   that supports the query and confirm it is used with `EXPLAIN QUERY PLAN`.
+
+## Query plan: `GET /api/sites/summary`
+
+The query (`SITE_SUMMARY_SQL` in `backend/src/routes/sites.ts`) joins sites -> devices -> open alerts and groups by site
+and severity. It is supported by `idx_alerts_device_open ON alerts (device_id, resolved_at, severity)`, and the
+devices join uses the unique index `ux_devices_site_name`, which starts with `site_id`.
+
+`EXPLAIN QUERY PLAN` with the indexes:
+
+```
+SCAN s
+SEARCH d USING COVERING INDEX ux_devices_site_name (site_id=?) LEFT-JOIN
+SEARCH a USING COVERING INDEX idx_alerts_device_open (device_id=? AND resolved_at=?) LEFT-JOIN
+USE TEMP B-TREE FOR GROUP BY
+USE TEMP B-TREE FOR ORDER BY
+```
+
+Without `idx_alerts_device_open`, SQLite builds a temporary index at query time:
+
+```
+SCAN s
+SEARCH d USING COVERING INDEX ux_devices_site_name (site_id=?) LEFT-JOIN
+BLOOM FILTER ON a (device_id=?)
+SEARCH a USING AUTOMATIC PARTIAL COVERING INDEX (device_id=?) LEFT-JOIN
+USE TEMP B-TREE FOR GROUP BY
+USE TEMP B-TREE FOR ORDER BY
+```
+
+Both alerts lookups are covering, so the `alerts` table itself is never read. The temp B-trees are the
+GROUP BY / ORDER BY over a handful of site rows, which is cheap.
